@@ -1,0 +1,41 @@
+{
+  "boundary_drills": {
+    "checked_utc": "2026-11-29T05:51:31.8775425Z",
+    "checks": {
+      "cancellation_reaches_peer": true,
+      "released_credit_allows_new_stream": true,
+      "third_stream_waits_for_credit": true,
+      "unidirectional_streams_not_negotiated": true,
+      "unknown_root_rejected": true,
+      "wrong_server_name_rejected": true
+    },
+    "blocked_open_ms": 150.3968,
+    "peer_observed_cancellation": true,
+    "released_stream_id": 8
+  },
+  "passed": true,
+  "run_ids": [
+    "baseline-20261129T055117-5521660fd4ad",
+    "delay-20261129T055117-aaab4cbb1638",
+    "loss-20261129T055118-0a4f55425f12",
+    "reorder-20261129T055118-be0229690527",
+    "outage-20261129T055119-25888b03e8dd",
+    "blackhole-20261129T055120-55f972d3b102",
+    "cancel-20261129T055121-1ddb80c9924e",
+    "baseline-20261129T055122-113b83ef9f14",
+    "delay-20261129T055122-454fa30fb7e3",
+    "loss-20261129T055123-2830675fb847",
+    "reorder-20261129T055123-36b6f1fe4ae7",
+    "outage-20261129T055124-c324a1c79d42",
+    "blackhole-20261129T055125-1aa6fb126803",
+    "cancel-20261129T055126-3d59c4ef8a78",
+    "baseline-20261129T055126-700331fd0313",
+    "delay-20261129T055127-d7ec02bcee2b",
+    "loss-20261129T055128-9e17c9ebdc58",
+    "reorder-20261129T055128-e06fe4ff7095",
+    "outage-20261129T055129-fc45fed89fae",
+    "blackhole-20261129T055130-055bc06baca6",
+    "cancel-20261129T055131-2de4a1e0159a"
+  ],
+  "schema_version": 1
+}

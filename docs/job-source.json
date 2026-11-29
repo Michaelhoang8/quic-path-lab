@@ -1,0 +1,24 @@
+{
+  "employer": "Tailscale",
+  "role": "Software Engineer, Networking (Dataplane)",
+  "job_url": "https://job-boards.greenhouse.io/tailscale/jobs/4732874005",
+  "public_api": "https://boards-api.greenhouse.io/v1/boards/tailscale/jobs/4732874005",
+  "verified_utc": "2026-11-29T05:24:46.065662+00:00",
+  "response_sha256": "4f6839f38e8b35599ce6087b0e855dc27542ccc06983f8403a21af8170a19a63",
+  "location": "Remote (Canada)",
+  "seniority": "Significant networking software experience; stretch reference, not an entry-level role",
+  "summary": "The role develops and diagnoses client networking software, works with established network protocols, tests reliability and performance, and values Go or other low-level languages and concurrency. Routing, VPNs and NAT traversal are broader role expectations.",
+  "project_choice": "QUIC transport and controlled loopback fault experiments are project choices motivated by networking reliability work; the posting does not require QUIC specifically.",
+  "mapping": {
+    "network_protocol_engineering": "Established quic-go endpoints with real validated TLS and application streams",
+    "reliability_diagnostics": "Bounded UDP fault proxy, actual loss/timeout/recovery and qlog evidence",
+    "concurrent_Go": "Packet scheduler, stream cancellation/limits and race-detector tests",
+    "performance_evaluation": "Repeated local measurements with pacing/clock/host limitations, not production capacity"
+  },
+  "excluded_claims": [
+    "Tailscale or WireGuard implementation",
+    "NAT traversal, route configuration or VPN deployment",
+    "external or production traffic",
+    "production scale, seniority qualification or employer affiliation"
+  ]
+}
