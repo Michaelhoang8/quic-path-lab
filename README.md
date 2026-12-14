@@ -2,7 +2,9 @@
 
 Real QUIC connections under controlled packet loss, delay, reordering and outages. A Go experiment runner, bounded UDP proxy and browser flight recorder expose what happened to each datagram and application stream.
 
-![A recorded temporary blackout, packet timeline and verified stream recovery](evidence/screenshots/blackout-recovery.png)
+![Packet flight recorder: datagrams dropped during a temporary blackout, then recovered](evidence/screenshots/readme-hero.png)
+
+<sub>[Full screen](evidence/screenshots/blackout-recovery.png)</sub>
 
 [Actual browser recording](evidence/walkthrough.mp4) · [Measured results](docs/RESULTS.md) · [Architecture](docs/ARCHITECTURE.md) · [Runbook](docs/RUNBOOK.md) · [Interview guide](docs/INTERVIEW.md)
 
