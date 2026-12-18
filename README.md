@@ -6,7 +6,7 @@ Real QUIC connections under controlled packet loss, delay, reordering and outage
 
 <sub>[Full screen](evidence/screenshots/blackout-recovery.png)</sub>
 
-[Actual browser recording](evidence/walkthrough.mp4) · [Measured results](docs/RESULTS.md) · [Architecture](docs/ARCHITECTURE.md) · [Runbook](docs/RUNBOOK.md) · [Interview guide](docs/INTERVIEW.md)
+[Actual browser recording](evidence/walkthrough.mp4) · [Measured results](docs/RESULTS.md) · [Architecture](docs/ARCHITECTURE.md) · [Runbook](docs/RUNBOOK.md)
 
 The endpoints use **quic-go 0.66.0**, real TLS 1.3 certificate-chain and server-name validation, and three concurrent bidirectional streams. The traffic payloads are explicitly deterministic test fixtures. The packet scheduling, retransmission, recovery, cancellation and timeout observations come from actual local execution.
 
@@ -53,10 +53,6 @@ The runner exits nonzero if any release gate fails. A persistent-blackout experi
 - **23 actual Chromium checks**, including all seven live profiles, cancellation, saved browser download bytes, keyboard evidence inspection, narrow layout and an isolated untrusted-text fixture.
 
 See [validation provenance](docs/VALIDATION.md) for exact executed environments and artifact hashes. The workflow runs fresh transport measurements on Linux and Windows, Linux race checks and Chromium on Ubuntu 24.04. Local retained evidence does not by itself establish hosted CI success.
-
-## Role reference
-
-This project is motivated by the live-verified Canadian [Tailscale Software Engineer, Networking (Dataplane) posting](https://job-boards.greenhouse.io/tailscale/jobs/4732874005). It maps protocol diagnostics, concurrent Go and reliability testing to concrete local work. The role expects significant networking experience and is a **stretch reference**. QUIC is a project design choice; this is not a Tailscale, WireGuard, VPN or NAT-traversal implementation. [Source and requirement mapping](docs/job-source.json).
 
 ## Measurement boundaries
 
