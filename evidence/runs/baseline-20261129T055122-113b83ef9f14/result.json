@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "id": "baseline-20261129T055122-113b83ef9f14",
+  "started_utc": "2026-11-29T05:51:22.0375262Z",
+  "profile": {
+    "id": "baseline",
+    "label": "Baseline",
+    "delay_ms": 0,
+    "drop_every": 0,
+    "hold_every": 0,
+    "hold_ms": 0,
+    "blackout_start_ms": 0,
+    "blackout_duration_ms": 0,
+    "permanent": false,
+    "cancel_stream": false
+  },
+  "environment": {
+    "arch": "amd64",
+    "go": "go1.27.4",
+    "os": "windows",
+    "quic_go": "v0.66.0"
+  },
+  "handshake_ms": 3.2683,
+  "duration_ms": 509.2944,
+  "tls_version": "1.3",
+  "certificate_verified": true,
+  "leaf_sha256": "a0de8727d3ab874af7c30a4b013ae8de2aa3a084b9ed922c11a249c647d696fd",
+  "root_sha256": "cac54c7f472484d39a1925493e7f519ddee90fa0857ce013e9be5c1c5c3bf757",
+  "streams": [
+    {
+      "fixture": 1,
+      "stream_id": 0,
+      "expected_bytes": 262144,
+      "received_bytes": 262144,
+      "expected_sha256": "743cdf7849dc6ffdc775371adb60313afb6ecb74e2a8ef22f63c8d419e0b36ec",
+      "sha256": "743cdf7849dc6ffdc775371adb60313afb6ecb74e2a8ef22f63c8d419e0b36ec",
+      "complete": true,
+      "cancelled": false,
+      "duration_ms": 505.0268
+    },
+    {
+      "fixture": 2,
+      "stream_id": 4,
+      "expected_bytes": 262144,
+      "received_bytes": 262144,
+      "expected_sha256": "b3e2dd2443c6025f590ef29b1be69e7938ee514392e84d20a0dba06b31a774ca",
+      "sha256": "b3e2dd2443c6025f590ef29b1be69e7938ee514392e84d20a0dba06b31a774ca",
+      "complete": true,
+      "cancelled": false,
+      "duration_ms": 502.4529
+    },
+    {
+      "fixture": 3,
+      "stream_id": 8,
+      "expected_bytes": 262144,
+      "received_bytes": 262144,
+      "expected_sha256": "7627fd947c6a45bfb458b663398a9251ae9c44247fe01194d7b393aed5faca1e",
+      "sha256": "7627fd947c6a45bfb458b663398a9251ae9c44247fe01194d7b393aed5faca1e",
+      "complete": true,
+      "cancelled": false,
+      "duration_ms": 499.3892
+    }
+  ],
+  "network": {
+    "ingress_datagrams": 1011,
+    "forwarded_datagrams": 1011,
+    "dropped_datagrams": 0,
+    "drop_reasons": {},
+    "forward_order_inversions": 0,
+    "median_proxy_delay_ms": 0,
+    "p95_proxy_delay_ms": 0,
+    "maximum_progress_gap_ms": 5.211100000000016
+  },
+  "traces": [
+    {
+      "endpoint": "client",
+      "path": "client-01.sanitized.sqlog.gz",
+      "source_sha256": "5860aaced02ad3e291ef6f6b42baae7e65394672a202abb3b7203f54bc5af05b",
+      "sha256": "3709b1d5bbb73c1643a3b3a62527b0616745a4faeb354e4a9fd2ad31bdac49d8",
+      "events": 1287,
+      "redacted_fields": 10,
+      "event_counts": {
+        "quic:connection_state_updated": 5,
+        "quic:recovery_parameters_set": 1,
+        "recovery:congestion_state_updated": 2,
+        "recovery:loss_timer_updated": 120,
+        "recovery:metrics_updated": 125,
+        "security:key_discarded": 6,
+        "security:key_updated": 8,
+        "transport:alpn_information": 1,
+        "transport:connection_closed": 1,
+        "transport:connection_started": 1,
+        "transport:packet_received": 641,
+        "transport:packet_sent": 373,
+        "transport:parameters_set": 2,
+        "transport:version_information": 1
+      }
+    },
+    {
+      "endpoint": "server",
+      "path": "server-02.sanitized.sqlog.gz",
+      "source_sha256": "fe197c7bff6a672ed303d35d91406fd7fb2ba8e491db56034cbc578c879c648f",
+      "sha256": "48dc5e84a7c54c47d12f50298e8b07c04dfd09b2a56f8ae1e838c0425d604f5a",
+      "events": 2630,
+      "redacted_fields": 10,
+      "event_counts": {
+        "quic:connection_state_updated": 5,
+        "quic:recovery_parameters_set": 1,
+        "recovery:congestion_state_updated": 2,
+        "recovery:loss_timer_updated": 613,
+        "recovery:metrics_updated": 975,
+        "security:key_discarded": 6,
+        "security:key_updated": 8,
+        "transport:alpn_information": 1,
+        "transport:connection_closed": 1,
+        "transport:connection_started": 1,
+        "transport:packet_received": 373,
+        "transport:packet_sent": 641,
+        "transport:parameters_set": 2,
+        "transport:version_information": 1
+      }
+    }
+  ],
+  "event_path": "events.jsonl",
+  "event_sha256": "6bae3c4f01f31eafc250cafb26027924c707a390306858a47f9eabf45f65ac2d",
+  "assertions": {
+    "all_ingress_datagrams_accounted": true,
+    "certificate_chain_name_and_ALPN_verified": true,
+    "no_proxy_capacity_loss": true,
+    "three_complete_matching_payloads": true,
+    "three_stream_results": true
+  },
+  "passed": true,
+  "scope": "Real loopback QUIC v1. Deterministic byte fixtures; three 256KiB streams, 4KiB writes paced at 3 ms. Proxy faults arm after authentication. No production bandwidth, NAT, WireGuard or internet-path claim."
+}

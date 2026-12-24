@@ -1,0 +1,61 @@
+{
+  "validated_utc": "2026-11-29T05:57:08.469582+00:00",
+  "local_environment": {
+    "os": "Windows",
+    "architecture": "AMD64",
+    "python": "3.13.17",
+    "go": "go1.27.4",
+    "quic_go": "v0.66.0",
+    "race_compiler": "LLVM-MinGW x86_64-w64-mingw32-clang"
+  },
+  "go_top_level_tests": 24,
+  "go_named_subcases": 30,
+  "go_race_passed": true,
+  "python_tests": 10,
+  "browser_checks": 23,
+  "retained_transport_runs": 21,
+  "boundary_drills": {
+    "checked_utc": "2026-11-29T05:51:31.8775425Z",
+    "checks": {
+      "cancellation_reaches_peer": true,
+      "released_credit_allows_new_stream": true,
+      "third_stream_waits_for_credit": true,
+      "unidirectional_streams_not_negotiated": true,
+      "unknown_root_rejected": true,
+      "wrong_server_name_rejected": true
+    },
+    "blocked_open_ms": 150.3968,
+    "peer_observed_cancellation": true,
+    "released_stream_id": 8
+  },
+  "independent_totals": {
+    "ledger_events": 67878,
+    "datagrams": 18237,
+    "injected_drops": 445,
+    "cleanup_discards": 62,
+    "transport_declared_losses": 480,
+    "peer_received_packets_reconciled": 17432,
+    "acknowledged_packet_references_reconciled": 115988
+  },
+  "browser_capture_independent_check": {
+    "id": "outage-20261129T055254-899b45a23011",
+    "profile": "outage",
+    "result_sha256": "64bb6cdfc7656868e3416bdd566ceda7e8a350ea0c2db8bf9044a413fd3c46bf",
+    "event_sha256": "98110a025eb7f734be00a08fb595dbd7a1fe9fd442a62055654da65fe39fafb8",
+    "ledger_events": 3874,
+    "datagrams": 1040,
+    "injected_drops": 39,
+    "cleanup_discards": 0,
+    "transport_declared_losses": 31,
+    "peer_received_packets_reconciled": 1004,
+    "acknowledged_packet_references_reconciled": 3755,
+    "cancellation_frames": 0,
+    "forward_order_inversions": 0,
+    "median_proxy_delay_ms": 0,
+    "maximum_progress_gap_ms": 459.5879,
+    "duration_ms": 967.4568,
+    "passed": true
+  },
+  "hosted_ci": "configured; no hosted result asserted by this local record",
+  "passed": true
+}
