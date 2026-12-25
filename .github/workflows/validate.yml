@@ -31,6 +31,12 @@ jobs:
         run: go test -mod=vendor -race -count=1 -timeout=90s ./...
       - name: Static checks
         run: go vet -mod=vendor ./...
+      - name: Pigeon spares, and packets over UDP
+        working-directory: pigeon
+        run: go vet ./... && go test -count=1 ./...
+      - name: The same spares from another library
+        if: runner.os == 'Linux'
+        run: python -m pip install zfec==1.6.0.0 && python pigeon/same.py --check
       - name: Verify retained evidence independently
         run: python scripts/reconcile.py --output runtime/retained-reconciliation.json
       - name: Evidence corruption regressions
@@ -66,20 +72,17 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run format:check
+      - name: The pigeon page, worked out separately
+        run: npm test
       - run: python -m pip install -r requirements-qa.txt
       - run: python -m ruff check scripts
       - run: python -m ruff format --check scripts
       - run: python -m playwright install --with-deps chromium
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: go build -mod=vendor -o runtime/pathlab ./cmd/pathlab
-      - name: Actual browser workflow, downloads and recording
+      - name: Use the pages in a real browser
         run: python scripts/browser_check.py --binary runtime/pathlab
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: browser-evidence
-          path: |
-            evidence/browser-checks.json
-            evidence/browser-run/
-            evidence/screenshots/
-            evidence/walkthrough.mp4
+          name: browser
+          path: runtime/browser/

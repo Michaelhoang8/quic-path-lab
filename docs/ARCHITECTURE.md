@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart LR
-  UI[Browser flight recorder] --> HTTP[Loopback HTTP control API]
+  UI[Page in the browser] --> HTTP[Loopback HTTP control API]
   HTTP --> Run[One bounded experiment]
   Run --> Client[quic-go client]
   Client --> Proxy[Two-socket UDP proxy]

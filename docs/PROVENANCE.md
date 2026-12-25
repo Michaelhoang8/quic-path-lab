@@ -6,7 +6,7 @@ No public packet capture was relabelled as this project's work. The retained tra
 
 This is authentic protocol execution using synthetic payload content. It is not production user traffic, a customer trace or a measured internet dataset. Source packet journals and raw native qlogs are generated at runtime. Public qlogs are derived by parsing JSON-SEQ, replacing credential-valued fields with `[redacted]`, preserving protocol/timing fields and gzip-compressing the result. Each result records both the private raw source hash and the public derivative hash. Raw files are intentionally excluded from Git.
 
-The retained suite contains three serial repetitions of all seven profiles, including the intentionally unsuccessful transfers in the persistent blackout. No run is omitted from that suite. There is no statistical claim of population reliability from three observations. Repeated development runs remain temporary; the published suite and browser-run provenance identify exactly which executions are presented.
+The retained suite contains three serial repetitions of all seven profiles, including the intentionally unsuccessful transfers in the persistent blackout. No run is omitted from that suite. There is no statistical claim of population reliability from three observations. Repeated development runs remain temporary; `suite.json` lists exactly which runs are kept.
 
 ## Established implementation
 
@@ -25,4 +25,4 @@ Protocol choices were checked against [quic-go connection documentation](https:/
 
 ## Media
 
-All screenshots show this implemented interface. `walkthrough.mp4` is an actual Playwright browser recording converted by FFmpeg, with no generated frames or recreated telemetry. `browser-checks.json` records the exercised run IDs and full result objects. The mobile capture is Chromium viewport emulation, not a physical phone test. The HTML-like test marker is a separate browser response fixture and is never inserted into recorded packet data.
+The pictures in the README are of the page showing recorded and live runs. The phone picture is Chromium at a phone's width, not a real phone. The bit of HTML used to test for injection only ever exists in the browser's copy of a response, never in a recording.

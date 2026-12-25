@@ -3,8 +3,11 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
+    "test": "node --test pigeon/pigeon.test.mjs",
     "format": "prettier --write internal/console/web/*.{html,css,js}",
     "format:check": "prettier --check internal/console/web/*.{html,css,js}"
   },
-  "devDependencies": { "prettier": "3.10.1" }
+  "devDependencies": {
+    "prettier": "3.10.1"
+  }
 }

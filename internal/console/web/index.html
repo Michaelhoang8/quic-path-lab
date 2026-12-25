@@ -3,76 +3,61 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>QUIC Path Lab</title>
+    <title>Down a bad line</title>
     <link rel="stylesheet" href="/style.css" />
     <script defer src="/app.js"></script>
   </head>
   <body>
     <header>
-      <a class="identity" href="/">QUIC<span>PATH LAB</span></a>
-      <div class="connection">
-        <span class="status-dot"></span>127.0.0.1
-        <span class="separator">/</span> QUIC v1
-        <span class="separator">/</span> TLS 1.3
-      </div>
-      <button id="help-toggle" class="text-button" aria-expanded="false">
-        Test boundaries
-      </button>
+      <h1>Down a bad line</h1>
+      <p>
+        Three files, sent at once with QUIC, the thing that carries a lot of the
+        web now. Something in the middle loses packets, holds them up or cuts
+        the line. See what happened to every single one.
+      </p>
+      <nav>
+        <a href="/pigeons">Send more pigeons</a
+        ><button id="help-toggle" aria-expanded="false">How it’s done</button>
+      </nav>
     </header>
     <section id="boundaries" class="boundaries" hidden>
       <p>
-        Real QUIC over loopback. Three deterministic 256 KiB fixtures, paced in
-        4 KiB writes every 3 ms. Faults arm after certificate and server-name
-        validation. These measurements describe this local run, not internet
-        capacity, NAT traversal, or WireGuard.
+        It’s all real QUIC, from one program to another on this computer. Each
+        file is 256 KB, fed in a bit at a time. The trouble only starts once the
+        two ends have checked who they’re talking to. It says how QUIC copes,
+        not how fast your internet is. These were tried too:
       </p>
       <div id="boundary-checks"></div>
     </section>
     <main>
-      <section class="toolbar" aria-label="Experiment controls">
-        <div>
-          <label for="profile">Path condition</label
-          ><select id="profile"></select>
-        </div>
+      <section class="toolbar" aria-label="Try one">
+        <label for="profile">What goes wrong</label
+        ><select id="profile"></select>
+        <button id="run" class="primary">Send them</button>
+        <button id="cancel" class="danger" hidden>Stop</button>
         <p id="condition"></p>
-        <button id="run" class="primary">Run experiment</button>
-        <button id="cancel" class="danger" hidden>Cancel run</button>
-        <div
-          class="control-feedback"
-          id="feedback"
-          role="status"
-          aria-live="polite"
-        ></div>
+        <div id="feedback" role="status" aria-live="polite"></div>
       </section>
       <div class="workspace">
         <aside class="run-list">
-          <div class="panel-label">
-            CAPTURE LIBRARY <span id="run-count"></span>
-          </div>
+          <h2>Tries so far <span id="run-count"></span></h2>
           <div id="runs"></div>
-          <div class="library-note">
-            Recorded runs and this session’s executions. Raw secrets are
-            excluded from published traces.
-          </div>
         </aside>
-        <section class="recorder" aria-label="Run inspector">
+        <section class="recorder" aria-label="What happened">
           <div class="run-heading">
             <div>
-              <div id="run-type" class="eyebrow">
-                LOCAL TRANSPORT EXPERIMENT
-              </div>
-              <h1 id="title">Select a capture</h1>
-              <p id="run-id" class="monospace"></p>
+              <h2 id="title">Pick one</h2>
+              <p><span id="run-type"></span> <span id="run-id"></span></p>
             </div>
             <div id="verdict" class="verdict"></div>
           </div>
           <div id="facts" class="facts"></div>
           <div class="trace-title">
-            <h2>Packet flight recorder</h2>
+            <h3>Every packet</h3>
             <div class="legend">
-              <span class="legend-pass">Forwarded</span
-              ><span class="legend-drop">Injected drop</span
-              ><span class="legend-cleanup">Cleanup discard</span>
+              <span class="legend-pass">Got through</span
+              ><span class="legend-drop">Lost on purpose</span
+              ><span class="legend-cleanup">Left over at the end</span>
             </div>
           </div>
           <div class="chart-wrap">
@@ -80,79 +65,65 @@
               id="flight"
               viewBox="0 0 1000 240"
               role="img"
-              aria-label="Datagram ingress and forward timeline"
+              aria-label="When each packet set off and arrived"
             ></svg>
           </div>
-          <div class="chart-caption">
-            <span
-              >Each mark is one UDP datagram. Lines show proxy residence
-              time.</span
-            ><span id="clock">Monotonic run clock · ms</span>
-          </div>
-          <div class="trace-title progress-title">
-            <h2>Stream delivery</h2>
-            <span>Verified application bytes</span>
+          <p class="chart-caption">
+            Thousandths of a second. The longer the tail, the longer it was held
+            up. Press on one to see more.
+          </p>
+          <div class="trace-title">
+            <h3>The three files arriving</h3>
           </div>
           <div id="streams"></div>
           <div class="lower-grid">
-            <section class="evidence-panel">
+            <section>
               <div class="section-heading">
-                <h2>Event evidence</h2>
-                <select id="event-filter" aria-label="Filter events">
-                  <option value="fault">Faults & lifecycle</option>
-                  <option value="all">All events</option>
-                  <option value="forwarded">Forwarded datagrams</option>
-                  <option value="client_progress">Stream progress</option>
+                <h3>What happened when</h3>
+                <select id="event-filter" aria-label="Show">
+                  <option value="fault">The trouble</option>
+                  <option value="all">Everything</option>
+                  <option value="forwarded">Packets that got through</option>
+                  <option value="client_progress">Files growing</option>
                 </select>
               </div>
               <div class="event-scroll">
                 <table>
                   <thead>
                     <tr>
-                      <th>ms</th>
-                      <th>Event</th>
-                      <th>Reference</th>
-                      <th>Detail</th>
+                      <th>Time</th>
+                      <th>What</th>
+                      <th>Which</th>
+                      <th>Why</th>
                     </tr>
                   </thead>
                   <tbody id="events"></tbody>
                 </table>
               </div>
-              <button id="more-events" class="text-button">
-                Show more events
-              </button>
+              <button id="more-events">Show more</button>
             </section>
             <aside class="detail-panel">
-              <div class="section-heading"><h2>Evidence detail</h2></div>
-              <div id="detail"><p>Select an event or packet.</p></div>
+              <h3>About this one</h3>
+              <div id="detail"><p>Pick a packet or a line.</p></div>
             </aside>
           </div>
           <section class="protocol">
             <div class="section-heading">
-              <h2>Native protocol traces</h2>
-              <a id="export" class="text-button" href="#">Export result JSON</a>
+              <h3>What QUIC itself wrote down</h3>
+              <a id="export" href="#">Save the results</a>
             </div>
             <div id="protocol"></div>
-            <p class="trace-note">
-              Transport loss reports are QUIC packet observations. Proxy drops
-              count UDP datagrams; packet coalescing and retransmission mean
-              these totals need not match.
+            <p>
+              Its count of lost packets doesn’t have to match the one above. It
+              can give up on one that’s only late, or pack two into one.
             </p>
           </section>
-          <section
-            id="gates"
-            class="gates"
-            aria-label="Release gates"
-          ></section>
+          <section>
+            <h3>Did it do what it should?</h3>
+            <div id="gates" class="gates" aria-label="Checks"></div>
+          </section>
         </section>
       </div>
     </main>
-    <footer>
-      <span>quic-go 0.66.0 · Go · native qlog</span
-      ><span
-        >Fixture traffic · ephemeral local certificates · sanitized trace
-        derivatives</span
-      >
-    </footer>
   </body>
 </html>

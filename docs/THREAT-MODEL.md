@@ -11,7 +11,7 @@ This is an educational local protocol laboratory with disposable fixture traffic
 | Certificate | Ephemeral local CA, DNS name, TLS 1.3 and ALPN validation | Server authenticated only; no mTLS or public PKI deployment |
 | Endpoint logs | Recursive token/reset-token/secret/key field redaction; hash-pinned gzip derivatives | Redaction is tied to pinned quic-go 0.66.0 schema; re-audit before upgrading |
 | Keys and credentials | Private CA/server keys never leave memory; raw qlogs ignored | Raw qlogs in `runtime/private/` can contain valid-lifetime resumption/reset material and must not be published |
-| Published artifact | SHA-256 manifests, independent semantic replay, mutation tests | Hashes detect changes relative to a trusted manifest; an attacker controlling both can replace both |
+| Published artifact | SHA-256 hashes in each result, independent semantic replay, mutation tests | Hashes detect changes relative to a trusted copy; an attacker controlling both can replace both |
 | UI evidence | textContent/SVG text nodes, restrictive CSP, real HTML-like rendering test | Browser-only fixture proves tested paths, not a universal browser security guarantee |
 
 All endpoint traffic is local. The lab does not scan external systems, inject traffic on another host, execute malware, edit firewall rules, install trust roots, configure routes or expose a public proxy. No production credentials are required.

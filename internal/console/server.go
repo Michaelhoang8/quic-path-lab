@@ -108,7 +108,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Referrer-Policy", "no-referrer")
-	w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+	w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 	if r.Host != s.host {
 		problem(w, 403, "host_rejected")
 		return
@@ -159,7 +159,19 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		problem(w, 404, "not_found")
 		return
 	}
-	names := map[string]string{"/": "index.html", "/app.js": "app.js", "/style.css": "style.css"}
+	if r.URL.Path == "/pigeons" {
+		// One closed file: everything it needs is inside it, and it can't fetch anything.
+		raw, err := os.ReadFile(filepath.Join("pigeon", "index.html"))
+		if err != nil {
+			problem(w, 500, "asset_unavailable")
+			return
+		}
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; frame-ancestors 'none'; base-uri 'none'")
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Write(raw)
+		return
+	}
+	names := map[string]string{"/": "index.html", "/app.js": "app.js", "/style.css": "style.css", "/fonts/Cut.woff2": "fonts/Cut.woff2", "/fonts/Text500.woff2": "fonts/Text500.woff2", "/fonts/Text800.woff2": "fonts/Text800.woff2"}
 	name, ok := names[r.URL.Path]
 	if !ok {
 		problem(w, 404, "not_found")
@@ -170,7 +182,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		problem(w, 500, "asset_unavailable")
 		return
 	}
-	w.Header().Set("Content-Type", mime.TypeByExtension(filepath.Ext(name)))
+	kind := mime.TypeByExtension(filepath.Ext(name))
+	if filepath.Ext(name) == ".woff2" {
+		kind = "font/woff2"
+	}
+	w.Header().Set("Content-Type", kind)
 	w.Write(raw)
 }
 

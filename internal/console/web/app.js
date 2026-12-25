@@ -2,15 +2,48 @@
 
 const $ = (selector) => document.querySelector(selector);
 const descriptions = {
-  baseline: "No injected impairment. Application writes remain paced at 3 ms.",
-  delay: "Add 15 ms to each datagram after authentication, in both directions.",
-  loss: "Drop each 17th ingress ordinal per direction after authentication.",
-  reorder: "Hold each 9th datagram for 45 ms; later datagrams may overtake it.",
-  outage: "Drop both directions from 30 to 250 ms after faults are armed.",
-  blackhole:
-    "Drop both directions after 30 ms. Expect all streams to time out.",
-  cancel:
-    "Cancel one stream after at least 32 KiB. Verify the two siblings complete.",
+  baseline: "Nothing at all. This is how it should look.",
+  delay: "Every packet is held up for 15 thousandths of a second.",
+  loss: "Every 17th packet vanishes, both ways.",
+  reorder: "Every 9th packet is held back, so later ones overtake it.",
+  outage: "The line goes dead for about a fifth of a second, then comes back.",
+  blackhole: "The line goes dead and stays dead. They should give up.",
+  cancel: "One file is called off partway. The other two should be fine.",
+};
+// Plainer names for what the recordings are called. Anything else is shown as it came.
+const NAMES = {
+  Baseline: "Nothing wrong",
+  "Added delay": "Everything’s slow",
+  "Periodic loss": "Some go missing",
+  "Reordered delivery": "Out of order",
+  "Temporary blackout": "Cut off, then back",
+  "Persistent blackout": "Cut off for good",
+  "Cancel one stream": "One called off",
+};
+const WORDS = {
+  drop: "lost",
+  forwarded: "got through",
+  ingress: "set off",
+  scheduled: "in the queue",
+  client_progress: "file grew",
+  handshake_authenticated: "both ends checked",
+  faults_armed: "trouble starts",
+  client_stream_started: "file started",
+  blackout: "line dead",
+  periodic_loss: "every 17th",
+  client_to_server: "going",
+  server_to_client: "coming back",
+  server_stream_started: "far end starts it",
+  handshake_started: "hello",
+  verified_chain_name_ALPN_TLS13: "who they say they are",
+  outage: "cut off, then back",
+  at_ms: "time",
+  sequence: "number",
+  ordinal: "in line",
+  policy_armed: "trouble on",
+  sha256: "fingerprint",
+  true: "yes",
+  false: "no",
 };
 let state;
 let selected;
@@ -24,7 +57,8 @@ const number = (value, places = 1) =>
     maximumFractionDigits: places,
     minimumFractionDigits: places,
   });
-const label = (value) => String(value).replaceAll("_", " ");
+const named = (value) => NAMES[value] ?? String(value);
+const label = (value) => WORDS[value] ?? String(value).replaceAll("_", " ");
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -64,7 +98,7 @@ async function refresh() {
   state = await request("/api/state");
   if (!$("#profile").options.length) {
     for (const profile of state.profiles) {
-      const option = element("option", profile.label);
+      const option = element("option", named(profile.label));
       option.value = profile.id;
       $("#profile").append(option);
     }
@@ -97,19 +131,18 @@ async function refresh() {
       );
       button.dataset.runId = run.id;
       button.setAttribute("aria-pressed", String(selected === run.id));
-      button.append(element("strong", run.profile.label));
+      button.append(element("strong", named(run.profile.label)));
       const secondary = element("small");
       secondary.append(
         element(
           "span",
-          run.result ? `${number(run.result.duration_ms, 0)} ms` : run.status,
+          run.result
+            ? `${number(run.result.duration_ms / 1000, 2)} seconds`
+            : run.status,
         ),
       );
       secondary.append(
-        element(
-          "span",
-          run.status === "recorded" ? "CAPTURED" : "THIS SESSION",
-        ),
+        element("span", run.status === "recorded" ? "" : "just now"),
       );
       button.append(secondary);
       button.addEventListener("click", () => selectRun(run.id));
@@ -154,48 +187,49 @@ async function loadRun() {
 }
 function fact(name, value, unit = "") {
   const container = element("div");
-  container.append(element("span", name, "fact-label"));
   const content = element("span", value, "fact-value");
   if (unit) content.append(element("small", unit));
-  container.append(content);
+  container.append(content, element("span", name, "fact-label"));
   return container;
 }
 
 function render() {
   const { run, events } = current;
   const result = run.result;
-  $("#title").textContent = run.profile.label;
+  $("#title").textContent = named(run.profile.label);
   $("#run-id").textContent = run.id;
   $("#run-type").textContent =
-    run.status === "recorded" ? "RECORDED EXECUTION" : "LOCAL EXECUTION";
+    run.status === "recorded" ? "Recorded earlier." : "Sent just now.";
   const verdict = $("#verdict");
   verdict.className = "verdict";
   if (run.status === "running" || run.status === "cancelling") {
-    verdict.textContent = label(run.status).toUpperCase();
+    verdict.textContent = run.status === "running" ? "Going" : "Stopping";
     verdict.classList.add("running");
   } else if (run.status === "cancelled") {
-    verdict.textContent = "RUN CANCELLED";
+    verdict.textContent = "Stopped";
     verdict.classList.add("failed");
   } else {
-    verdict.textContent = result?.passed ? "GATES PASSED" : "GATES FAILED";
+    verdict.textContent = result?.passed
+      ? "Did what it should"
+      : "Something’s off";
     verdict.classList.toggle("failed", !result?.passed);
   }
   const drops = result?.network.drop_reasons || {};
   const injected = (drops.periodic_loss || 0) + (drops.blackout || 0);
   $("#facts").replaceChildren(
     fact(
-      "Observed run duration",
-      result ? number(result.duration_ms) : "…",
-      "ms",
+      "from start to finish",
+      result ? number(result.duration_ms / 1000, 2) : "…",
+      "s",
     ),
     fact(
-      "Authenticated handshake",
-      result ? number(result.handshake_ms, 2) : "…",
+      "to say hello and check who’s there",
+      result ? number(result.handshake_ms, 1) : "…",
       "ms",
     ),
-    fact("Injected datagram drops", result ? number(injected, 0) : "…"),
+    fact("packets lost on purpose", result ? number(injected, 0) : "…"),
     fact(
-      "Forward-order inversions",
+      "packets that got overtaken",
       result ? number(result.network.forward_order_inversions, 0) : "…",
     ),
   );
@@ -260,8 +294,9 @@ function renderFlight(events, maximum, profile) {
       }),
     );
   }
-  for (let i = 0; i <= 5; i++) {
-    const position = x((maximum * i) / 5);
+  const step = [20, 50, 100, 200, 500].find((s) => maximum / s <= 7) || 1000;
+  for (let time = 0; time <= maximum; time += step) {
+    const position = x(time);
     chart.append(
       svg("line", {
         x1: position,
@@ -275,13 +310,13 @@ function renderFlight(events, maximum, profile) {
       svg(
         "text",
         { x: position, y: 227, "text-anchor": "middle" },
-        number((maximum * i) / 5, 0),
+        number(time, 0),
       ),
     );
   }
   for (const [direction, y] of [
-    ["C → S", 75],
-    ["S → C", 155],
+    ["Going", 75],
+    ["Back", 155],
   ]) {
     chart.append(
       svg("line", { x1: left, x2: right, y1: y, y2: y, class: "lane" }),
@@ -299,7 +334,7 @@ function renderFlight(events, maximum, profile) {
       }),
     );
     chart.append(
-      svg("text", { x: Math.min(x(armed) + 6, 880), y: 15 }, "faults armed"),
+      svg("text", { x: Math.min(x(armed) + 6, 880), y: 15 }, "trouble starts"),
     );
   }
   const arrivals = new Map(
@@ -337,7 +372,7 @@ function renderFlight(events, maximum, profile) {
       svg(
         "title",
         {},
-        `Datagram ${event.packet} · ${label(event.kind)} · ${number(event.at_ms, 3)} ms`,
+        `Packet ${event.packet}, ${label(event.kind)} at ${number(event.at_ms, 1)}`,
       ),
     );
     point.addEventListener("click", () => showDetail(event));
@@ -360,17 +395,14 @@ function renderStreams(events, maximum, results) {
       (event) => event.kind === "client_progress" && event.stream === id,
     );
     const row = element("div", undefined, "stream-row");
-    const name = element("div", `Stream ${id}`, "stream-name");
-    name.append(
-      element("small", result ? `fixture ${result.fixture}` : "receiving"),
-    );
+    const name = element("div", `File ${ids.indexOf(id) + 1}`, "stream-name");
     row.append(name);
     const plot = svg("svg", {
       viewBox: "0 0 600 46",
       preserveAspectRatio: "none",
       class: "stream-plot",
       role: "img",
-      "aria-label": `Stream ${id} received bytes over time`,
+      "aria-label": `How much of file ${ids.indexOf(id) + 1} had arrived, over time`,
     });
     const points = [
       [0, 44],
@@ -403,7 +435,7 @@ function renderStreams(events, maximum, results) {
     status.append(
       element(
         "div",
-        `${number((result?.received_bytes ?? progress.at(-1)?.total_bytes ?? 0) / 1024, 0)} / 256 KiB`,
+        `${number((result?.received_bytes ?? progress.at(-1)?.total_bytes ?? 0) / 1024, 0)} of 256 KB`,
       ),
     );
     status.append(
@@ -411,9 +443,9 @@ function renderStreams(events, maximum, results) {
         "em",
         result
           ? result.complete
-            ? "SHA-256 verified"
-            : label(result.error || "incomplete")
-          : "receiving",
+            ? "Every byte right"
+            : "Never finished"
+          : "On its way",
       ),
     );
     row.append(status);
@@ -437,9 +469,9 @@ function renderEvents() {
     row.tabIndex = 0;
     row.dataset.sequence = event.sequence;
     const reference = event.packet
-      ? `UDP ${event.packet}`
+      ? `packet ${event.packet}`
       : event.kind.includes("stream")
-        ? `stream ${event.stream}`
+        ? `file ${event.stream / 4 + 1}`
         : "—";
     for (const value of [
       number(event.at_ms, 3),
@@ -448,7 +480,7 @@ function renderEvents() {
       event.reason
         ? label(event.reason)
         : event.bytes
-          ? `${event.bytes} B`
+          ? `${event.bytes} bytes`
           : "—",
     ])
       row.append(element("td", value));
@@ -464,7 +496,7 @@ function renderEvents() {
   }
   $("#more-events").hidden = events.length <= limit;
   $("#more-events").textContent =
-    `Show more · ${Math.min(limit, events.length)} / ${events.length}`;
+    `Show more, ${Math.min(limit, events.length)} of ${events.length} so far`;
 }
 
 function showDetail(event) {
@@ -485,8 +517,10 @@ function showDetail(event) {
       element(
         "dd",
         typeof value === "number" && key.endsWith("ms")
-          ? number(value, 6)
-          : String(value),
+          ? number(value, 3)
+          : key === "sha256"
+            ? value
+            : (WORDS[value] ?? String(value)),
       ),
     );
   }
@@ -495,11 +529,8 @@ function showDetail(event) {
       (item) => item.packet === event.packet,
     );
     list.append(
-      element("dt", "linked ledger sequence"),
-      element(
-        "dd",
-        related.map((item) => `#${item.sequence} ${item.kind}`).join(" → "),
-      ),
+      element("dt", "its whole story"),
+      element("dd", related.map((item) => label(item.kind)).join(", then ")),
     );
   }
   $("#detail").replaceChildren(list);
@@ -514,21 +545,26 @@ function renderProtocol(result) {
   $("#protocol").replaceChildren();
   for (const trace of result?.traces || []) {
     const row = element("div", undefined, "protocol-row");
-    row.append(element("strong", trace.endpoint));
-    row.append(element("span", `${number(trace.events, 0)} events`));
+    row.append(
+      element(
+        "strong",
+        trace.endpoint === "client" ? "This end" : "The far end",
+      ),
+    );
+    row.append(element("span", `${number(trace.events, 0)} things noted`));
     row.append(
       element(
         "span",
-        `${number(trace.event_counts["recovery:packet_lost"] || 0, 0)} declared losses`,
+        `${number(trace.event_counts["recovery:packet_lost"] || 0, 0)} given up as lost`,
       ),
     );
     row.append(
       element(
         "span",
-        `${number(trace.event_counts["recovery:spurious_loss"] || 0, 0)} spurious`,
+        `${number(trace.event_counts["recovery:spurious_loss"] || 0, 0)} only late`,
       ),
     );
-    const link = element("a", "Sanitized qlog.gz");
+    const link = element("a", "Save its diary");
     link.href = `/api/runs/${current.run.id}/traces/${encodeURIComponent(trace.path)}`;
     row.append(link);
     $("#protocol").append(row);
@@ -555,14 +591,14 @@ $("#help-toggle").addEventListener("click", () => {
 });
 $("#run").addEventListener("click", async () => {
   $("#run").disabled = true;
-  feedback("Opening isolated loopback endpoints…");
+  feedback("Setting up both ends");
   try {
     const response = await request("/api/runs", {
       profile: $("#profile").value,
     });
     await refresh();
     await selectRun(response.id);
-    feedback("Execution in progress");
+    feedback("On their way");
   } catch (error) {
     feedback(label(error.message));
     await refresh();
@@ -572,7 +608,7 @@ $("#cancel").addEventListener("click", async () => {
   if (!state.active) return;
   try {
     await request(`/api/runs/${state.active}/cancel`, {});
-    feedback("Stopping owned sockets and workers…");
+    feedback("Stopping");
     await refresh();
   } catch (error) {
     feedback(label(error.message));
@@ -587,8 +623,7 @@ async function poll() {
     await refresh();
     if (!current || state.active === selected || wasActive === selected)
       await loadRun();
-    if (wasActive && !state.active)
-      feedback("Execution saved. Evidence is ready.");
+    if (wasActive && !state.active) feedback("Done, and saved");
   } catch (error) {
     feedback(label(error.message));
   } finally {

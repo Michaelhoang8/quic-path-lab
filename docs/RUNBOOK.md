@@ -2,13 +2,13 @@
 
 ## Inspect an existing run
 
-Run `go run -mod=vendor ./cmd/pathlab -serve`, then open `http://127.0.0.1:8851`. Select a capture. The time axis uses the run's monotonic journal clock. Green marks the fault-arm transition; a shaded window marks a configured blackout. Vertical offsets simply separate overlapping datagram marks; they are not another measured quantity.
+Run `go run -mod=vendor ./cmd/pathlab -serve`, then open `http://127.0.0.1:8851`. Select a capture. The time axis uses the run's monotonic journal clock. The dashed line marks where the trouble starts; a shaded window marks a configured blackout. Vertical offsets simply separate overlapping datagram marks; they are not another measured quantity.
 
-The stream chart displays cumulative verified bytes read by the client. Choose an event row with the mouse or Enter to inspect its exact sequence, stream/datagram ID, encrypted-byte hash and linked ledger records. Download the JSON result or either sanitized native endpoint qlog. Test boundaries exposes the scope and the six actually executed certificate/stream-credit checks.
+The stream chart displays cumulative verified bytes read by the client. Choose an event row with the mouse or Enter to inspect its exact sequence, stream/datagram ID, encrypted-byte hash and linked ledger records. Download the JSON result or either sanitized native endpoint qlog. **How it’s done** shows the scope and the six actually executed certificate/stream-credit checks.
 
 ## Run a new experiment
 
-Choose a path condition and select **Run experiment**. Only fixed presets are accepted. The page polls live journal state; runs are short, so some hosts may finish between polls. No simulated progress is inserted. **Cancel run** cancels the owning context and closes sockets/workers; it is not the same as the fixture's “cancel one stream” experiment.
+Choose a path condition and press **Send them**. Only fixed presets are accepted. The page polls live journal state; runs are short, so some hosts may finish between polls. No simulated progress is inserted. **Stop** cancels the owning context and closes sockets/workers; it is not the same as the fixture's “cancel one stream” experiment.
 
 Live results are written under `runtime/runs/`. The current process lists its own live runs. On restart it reloads the explicit `-recorded` suite, not an unbounded scan of all previous temporary runs. To create a reusable suite:
 
@@ -47,9 +47,9 @@ go build -mod=vendor -o runtime/pathlab ./cmd/pathlab
 python scripts/browser_check.py --binary runtime/pathlab
 ```
 
-Windows builds use `runtime/pathlab.exe`. The race detector needs a compatible C compiler; local retained Windows execution used LLVM-MinGW clang. Linux CI runs race checks explicitly. Browser capture needs FFmpeg and ffprobe on PATH. The script starts its own service on `127.0.0.1:8852`, records actual browser interactions and terminates only that subprocess. `--external --url http://127.0.0.1:8851` uses an already running service, but copying the live capture assumes the script-owned `runtime/browser-runs` output.
+Windows builds use `runtime/pathlab.exe`. The race detector needs a compatible C compiler; local retained Windows execution used LLVM-MinGW clang. Linux CI runs race checks explicitly. The browser check starts its own service on `127.0.0.1:8852` and stops only that one. `--external --url http://127.0.0.1:8851` uses one that is already running.
 
-The browser suite writes screenshots and MP4 under `evidence/`; use a disposable checkout if preserving the original retained captures. Its HTML-like fixture is a route-intercepted response only and never modifies the source run data.
+It leaves pictures and a list of what passed in `runtime/browser/`. Its HTML-like fixture is a route-intercepted response only and never modifies the source run data.
 
 ## Cleanup and upgrade
 

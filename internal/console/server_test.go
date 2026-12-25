@@ -37,6 +37,21 @@ func exchange(app *Server, method, path, body string) *httptest.ResponseRecorder
 	return response
 }
 
+// The pigeon page is read from the repository's top folder, where the program is run from.
+func TestPigeonPageIsClosed(t *testing.T) {
+	app := testServer(t)
+	t.Chdir(filepath.Join("..", ".."))
+	response := exchange(app, "GET", "/pigeons", "")
+	policy := response.Header().Get("Content-Security-Policy")
+	if response.Code != 200 || !strings.Contains(response.Body.String(), "Send more pigeons") || !strings.HasPrefix(policy, "default-src 'none'") {
+		t.Fatalf("status=%d policy=%q", response.Code, policy)
+	}
+	font := exchange(app, "GET", "/fonts/Cut.woff2", "")
+	if font.Code != 200 || font.Header().Get("Content-Type") != "font/woff2" || font.Body.String()[:4] != "wOF2" {
+		t.Fatalf("font status=%d", font.Code)
+	}
+}
+
 func TestHTTPBoundaryMatrix(t *testing.T) {
 	app := testServer(t)
 	cases := []struct {

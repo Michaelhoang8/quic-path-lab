@@ -1,61 +1,83 @@
 # QUIC Path Lab
 
-Real QUIC connections under controlled packet loss, delay, reordering and outages. A Go experiment runner, bounded UDP proxy and browser flight recorder expose what happened to each datagram and application stream.
+Things get lost on the internet all the time. These two pages show what to do about it.
 
-![Packet flight recorder: datagrams dropped during a temporary blackout, then recovered](evidence/screenshots/readme-hero.png)
+![Pigeons carrying a torn-up letter vanish one by one, and the letter is still whole until there aren't enough left](docs/images/pigeons.webp)
 
-<sub>[Full screen](evidence/screenshots/blackout-recovery.png)</sub>
+## Send more pigeons
 
-[Actual browser recording](evidence/walkthrough.mp4) · [Measured results](docs/RESULTS.md) · [Architecture](docs/ARCHITECTURE.md) · [Runbook](docs/RUNBOOK.md)
+Tear a letter into eight, send each bit by pigeon, and some never make it. Send four spares and you can lose any four of the twelve, no matter which, and still read every word.
 
-The endpoints use **quic-go 0.66.0**, real TLS 1.3 certificate-chain and server-name validation, and three concurrent bidirectional streams. The traffic payloads are explicitly deterministic test fixtures. The packet scheduling, retransmission, recovery, cancellation and timeout observations come from actual local execution.
+**Try it:** download [`pigeon/index.html`](pigeon/index.html) and open it. Nothing to install.
 
-## Experiments
+Phone and video calls do this. The other way is to ask again for whatever got lost, but that takes a trip there and back, and a call can't wait. To see how much that matters, I sent 2.1 million real packets through a connection that loses some on purpose, with a word every 20 milliseconds that's no use after 150:
 
-| Condition | Applied after authentication | Required outcome |
-| --- | --- | --- |
-| Baseline | No impairment | Three complete SHA-256-matching payloads |
-| Delay | 15 ms per datagram, both directions | Measured median residence ≥15 ms; all payloads complete |
-| Loss | Drop each 17th ingress ordinal per direction | Actual proxy drops and native QUIC loss declarations; all payloads complete |
-| Reorder | Hold each 9th datagram for 45 ms | Observed forwarding-order inversions; all payloads complete |
-| Temporary blackout | Drop both directions from 30–250 ms after arming | Observed delivery interruption and subsequent complete recovery |
-| Persistent blackout | Drop both directions after 30 ms | Three actual idle timeouts; intentionally incomplete transfers |
-| Cancel one stream | Cancel fixture 1 after at least 32 KiB | Peer-visible cancellation; the two sibling payloads still complete |
+![A chart of words that arrived in time. Asking again works up close, then drops to no better than doing nothing](docs/images/ask-again.webp)
 
-Every run owns its loopback UDP sockets and workers. The proxy has bounded queues, known endpoints, a fixed set of profiles and no route/firewall privileges. Separate actual QUIC drills verify wrong-root/wrong-name rejection, blocked stream admission, released stream credit and disabled unidirectional streams.
+| Words in time, losing 5 in 100 | 25 ms away | 80 ms away | Packets sent |
+| --- | ---: | ---: | ---: |
+| Just send it | 67% | 66% | 1× |
+| Ask again | 99% | 66% | 1.05× |
+| Send spares | 100% | 100% | 1.5× |
 
-## Run locally
+So if they're close, ask again: it works and hardly costs anything. If they're far away, send spares.
 
-Install Go **1.27.4** and Python **3.13**. Go dependencies and their original licences are vendored; the transport and evidence checks work without downloading datasets or contacting external services.
+## Down a bad line
+
+![Every packet of a connection that went dead for a fifth of a second and then recovered](docs/images/bad-line.webp)
+
+Three files sent at once over QUIC, the thing that carries a lot of the web now, with something in the middle causing trouble. It can lose packets, hold them up, put them out of order or cut the line. You see every packet, how each file grew, and whether every byte was right at the end. There are 21 recorded tries, and you can run more.
+
+- When the line went dead for 220 ms, the files were stuck for about 450 ms. QUIC waits a bit longer each time before it tries again.
+- Losing every 17th packet made everything about 9% slower, and nothing was missing.
+- Calling off one file didn't touch the other two.
+
+## Run it
+
+You need Go 1.27.4. Everything else is in the repo.
 
 ```sh
-go test -mod=vendor -count=1 -timeout=90s ./...
-python scripts/reconcile.py --output runtime/reconciliation.json
 go run -mod=vendor ./cmd/pathlab -serve
 ```
 
-Open **http://127.0.0.1:8851**. The retained 21-run library is available immediately. Run another bounded experiment from the controls, inspect linked datagram evidence, and download exact result JSON or sanitized native qlog files.
+Then open http://127.0.0.1:8851.
+
+To send the pigeon packets yourself (about 20 minutes, or less with fewer seconds):
 
 ```sh
-# Fresh measurements; this deliberately runs real UDP/TLS connections.
-go run -mod=vendor ./cmd/pathlab -suite -repetitions 3 -output runtime/new-runs
-python scripts/reconcile.py --runs runtime/new-runs --output runtime/new-reconciliation.json
+cd pigeon
+go run . -seconds 60 -output flights.json
+node build.mjs
 ```
 
-The runner exits nonzero if any release gate fails. A persistent-blackout experiment can pass its test while its three transfers fail, because the asserted outcome is a real idle timeout. The UI reports both the test verdict and the individual stream outcomes.
+<details>
+<summary>Good to know</summary>
 
-## Evidence and verification
+- The spares are a Reed–Solomon code over GF(256), written from scratch in Go (`pigeon/rs`) and again in JavaScript for the page.
+- It all runs on one computer. The distance and the losses are put on by a program in the middle, so it's real UDP, TLS and QUIC but not a real trip across the internet.
+- Losses in the pigeon test are spread out evenly. Real ones come in bursts, and then you'd also mix up the order.
+- "Ask again" asks as soon as a later packet shows up, and stops when it's too late. A smarter one could do a little better near the edge.
+- The 21 QUIC runs are three goes at each of seven kinds of trouble. That's enough to see what happens, not to say how often.
+- The program only talks to this computer and only runs the seven kinds of trouble it knows. More in [the threat model](docs/THREAT-MODEL.md).
 
-- **21 retained executions**, three repetitions of each condition, with original event journals and sanitized client/server qlogs.
-- **Independent Python reconciliation** checks datagram conservation, exact policy decisions, fixture hashes, delay quantiles, ordering, progress gaps, native loss provenance and cross-endpoint packet/ACK references.
-- **24 Go test functions**, including real UDP/TLS, stream lifecycle, concurrent admission, bounded shutdown, strict input and trace privacy cases. Windows race-detector execution is retained.
-- **10 Python corruption/boundary tests** demonstrate failures for tampered hashes, payloads, loss references, policy decisions, statistics and leaked qlog credentials.
-- **23 actual Chromium checks**, including all seven live profiles, cancellation, saved browser download bytes, keyboard evidence inspection, narrow layout and an isolated untrusted-text fixture.
+</details>
 
-See [validation provenance](docs/VALIDATION.md) for exact executed environments and artifact hashes. The workflow runs fresh transport measurements on Linux and Windows, Linux race checks and Chromium on Ubuntu 24.04. Local retained evidence does not by itself establish hosted CI success.
+## Checking it
 
-## Measurement boundaries
+- The spares match [zfec](https://github.com/tahoe-lafs/zfec), another library, byte for byte.
+- All 794 ways of losing up to four of twelve are tried, and all come back.
+- The measured packets land where the sums say they should.
+- A separate Python program goes through all 67,878 recorded events of the QUIC runs and works the results out again.
+- Go tests run on Linux and Windows, with the race detector on Linux, and a real browser clicks through both pages.
 
-Three 256 KiB generated fixtures are sent in 4 KiB writes with deliberate 3 ms pacing. Reported completion time and delivery gaps describe that workload on one host; they are not bandwidth capacity, internet latency, fleet reliability or production-scale claims. A proxy “forward” means the local UDP write accepted the bytes, not a separate physical-wire arrival measurement. Native QUIC packets and UDP datagrams are counted separately.
+```sh
+go test -mod=vendor ./...
+npm test
+python scripts/reconcile.py --output runtime/reconciliation.json
+```
 
-Raw qlogs can contain resumption/reset credentials. They stay in ignored `runtime/private/`; only redacted, hash-pinned derivatives are published. Ephemeral CA/server private keys stay in process memory. [Threat model and privacy](docs/THREAT-MODEL.md) · [Third-party provenance](docs/PROVENANCE.md).
+[How it's built](docs/ARCHITECTURE.md) · [All the results](docs/RESULTS.md) · [Running and fixing it](docs/RUNBOOK.md) · [Where things came from](docs/PROVENANCE.md)
+
+## Licences
+
+The code is under the licence in [LICENSE](LICENSE). Libraries in `vendor/` keep their own. Fonts are Londrina Solid and Catamaran, under the SIL Open Font License.

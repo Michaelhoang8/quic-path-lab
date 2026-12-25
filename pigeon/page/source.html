@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Send more pigeons</title>
+<style>
+@font-face{font-family:Cut;src:url(data:font/woff2;base64,@@CUT@@);font-weight:900}
+@font-face{font-family:Text;src:url(data:font/woff2;base64,@@TEXT@@);font-weight:500}
+@font-face{font-family:Text;src:url(data:font/woff2;base64,@@BOLD@@);font-weight:800}
+:root{--sky:#ffd84d;--ink:#2c1f3d;--coral:#ff6f5e;--slate:#66789a;--side:max(18px,calc(50vw - 620px))}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--sky);font:500 19px/1.5 Text,sans-serif}
+h1,h2{font-family:Cut,sans-serif;font-weight:900;line-height:.92;margin:0;text-wrap:balance}
+h1{font-size:clamp(68px,11.5vw,168px)}
+h2{font-size:clamp(46px,6.2vw,88px)}
+p{margin:0;max-width:60ch}
+b,label{font-weight:800}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px;border-radius:10px}
+button{font:800 18px/1.2 Text;color:inherit;cursor:pointer;border:0;background:var(--ink);color:#fff;border-radius:99px;padding:14px 24px 11px}
+button:hover{background:#4a3666}
+input[type=text]{font:500 21px Text;color:inherit;width:100%;border:0;border-radius:14px;padding:14px 18px 11px;margin-top:4px;background:#fff}
+input[type=range]{width:100%;height:32px;accent-color:var(--coral);margin:2px 0 0}
+label output{float:right}
+header{padding:30px var(--side) 0;position:relative;overflow:hidden}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:20px 50px;align-items:end}
+.top p{font-size:21px;padding-bottom:10px}
+#flock{display:flex;flex-wrap:wrap;gap:8px 6px;justify-content:center;margin:26px 0 20px;min-height:250px}
+.bird{background:none!important;color:var(--ink);padding:0;width:clamp(118px,15.4%,190px);border-radius:16px;position:relative}
+.bird:nth-child(even){transform:translateY(16px)}
+.bird svg{display:block;width:100%;height:auto;overflow:visible}
+.bird .slip{font:800 13px Text;fill:var(--ink)}
+.wing{transform-origin:50px 48px;animation:flap .42s ease-in-out infinite alternate}
+.bird:nth-child(3n) .wing{animation-delay:-.15s}.bird:nth-child(3n+1) .wing{animation-delay:-.3s}
+@keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(-.35)}}
+@media(prefers-reduced-motion:reduce){.wing{animation:none}}
+.bird.gone .all{display:none}
+.bird:not(.gone) .feather{display:none}
+.roofs{display:block;width:calc(100% + 2*var(--side));margin:0 calc(-1*var(--side)) -1px;height:120px}
+.desk{background:var(--ink);color:#fff;padding:10px var(--side) 56px}
+.desk input[type=text]{color:var(--ink)}
+.desk :focus-visible{outline-color:var(--sky)}
+.set{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr) auto;gap:20px 34px;align-items:end}
+.set button{background:var(--coral);color:var(--ink)}
+.set button:hover{background:#ff9284}
+.letter{background:#fff;color:var(--ink);border-radius:8px;padding:30px 34px 26px;margin-top:30px;font:900 clamp(28px,4vw,52px)/1.18 Cut;overflow-wrap:anywhere;white-space:pre-wrap;transform:rotate(-.6deg)}
+.letter mark{background:var(--sky);color:inherit;border-radius:6px}
+.letter s{text-decoration:none;background:var(--ink);border-radius:6px;color:#0000}
+.say{margin-top:22px;font-size:21px}
+section{padding:64px var(--side)}
+section p{margin-top:16px}
+.air{background:#cfeaff}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:26px 50px;align-items:center;margin-top:22px}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.picks button{background:#fff;color:var(--ink)}
+.picks button:hover{background:#e9f5ff}
+.picks button[aria-pressed=true]{background:var(--ink);color:#fff}
+svg.chart{display:block;width:100%;height:auto;overflow:visible}
+svg.chart text{font:800 17px Text;fill:var(--ink)}
+.trick{background:#fff}
+#line circle{cursor:pointer}
+.used{background:var(--coral)}
+details{margin-top:22px;max-width:68ch}
+summary{cursor:pointer;font-weight:800;font-size:20px}
+a{color:inherit;font-weight:800}
+@media(max-width:1250px){.top,.two{grid-template-columns:minmax(0,1fr)}.set{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.set>:first-child,.set>:last-child{grid-column:1/-1}}
+@media(max-width:520px){.set{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.bird{width:31%}.letter{padding:20px 18px}.roofs{height:70px}#flock{min-height:0}}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><h1>Send more pigeons</h1><p>Tear a letter into eight, send each bit by pigeon, and some never make it. Send a few extra and it doesn’t matter which. Press on a pigeon to lose it.</p></div>
+<div id="flock" role="group" aria-label="Pigeons"></div>
+<svg class="roofs" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#2c1f3d" d="M0 120V74l70-42 70 42V58h26V34h22v24h60V80l54-34 54 34v-20h96V26h16v34h70l0 26 66-46 66 46V70h40V38h20v32h84V50l60-34 60 34v36h60V62h90V30h18v32h60l0 20 49-30V120Z"/></svg>
+</header>
+<div class="desk">
+<div class="set">
+<label>Your letter<input id="words" type="text" maxlength="160" autocomplete="off"></label>
+<label>Spare pigeons <output id="spareo"></output><input id="spare" type="range" min="0" max="8" value="4"></label>
+<label>How many get lost <output id="losso"></output><input id="loss" type="range" min="0" max="50" value="20"></label>
+<button id="again">Send them off</button>
+</div>
+<div class="letter" id="letter" role="status"></div>
+<p class="say" id="say"></p>
+</div>
+<section class="air">
+<h2>Why not just ask again?</h2>
+<div class="picks" id="picks" role="group" aria-label="How many get lost"></div>
+<div class="two"><svg class="chart" id="chart" viewBox="0 0 800 450" role="img"></svg><p id="charttext"></p></div>
+</section>
+<section class="trick">
+<h2>How a spare can be any of them</h2>
+<div class="two"><svg class="chart" id="line" viewBox="0 0 800 400" role="group" aria-label="Four dots on a straight line. Press on one to lose it."></svg>
+<div><p>Say the letter is just two numbers. Draw them as two dots, and there’s only one straight line through both. Now read off two more dots further along, and send all four.</p><p>Lose any two. Two dots are left, so there’s still only one line, and the first two numbers are sitting on it.</p><p id="linesay"></p></div></div>
+</section>
+<section class="used">
+<h2>Where this gets used</h2>
+<p>A scratched disc still plays, and a QR code with a corner torn off still scans, because of spares like these. Phone and video calls send them so a lost bit doesn’t leave a gap. Space probes send lots, because asking again takes hours. Data centres keep them instead of whole second copies, so a few drives can die and nothing’s lost.</p>
+<details><summary>Good to know</summary>
+<p>It’s a Reed–Solomon code. Eight pieces need a curve rather than a line, and the sums are done in a set of 256 numbers where nothing ever gets too big or needs rounding.</p>
+<p>The spares are for things that go missing, not things that arrive wrong. Those need spotting first, with a checksum.</p>
+<p id="how"></p>
+<p>Losses here are spread out evenly. Real ones often come in a burst, and then it helps to mix up the order things are sent in.</p>
+<p>Fonts: Londrina Solid and Catamaran, OFL.</p>
+</details>
+</section>
+<script>
+const DATA = @@DATA@@;
+@@CODE@@
+</script>
+</body>
+</html>

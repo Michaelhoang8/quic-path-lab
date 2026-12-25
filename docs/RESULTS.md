@@ -26,8 +26,4 @@ The verifier uses the scheduler's explicit armed-state snapshot plus integer mon
 
 The suite also retained six actual certificate/stream-credit assertions. The third-stream open blocked for **150.40 ms** under a 150 ms context deadline; releasing a stream admitted ID 8. Peer cancellation was observed as a remote stream error.
 
-## Browser evidence
-
-The actual Chromium workflow passed **23 checks**, including seven newly executed transport profiles. `live-execution.png` corresponds to `outage-20261129T055254-899b45a23011`, independently reconciled separately from the 21-run suite. The actual browser recording lasts **24.44 seconds**. `browser-checks.json` retains exact live-run results; only the outage capture used by the live screenshot is additionally committed in full.
-
 No confidence intervals or production throughput claims are inferred from these three-repeat local measurements. A deliberately paced byte fixture and a single host cannot establish internet latency, distributed clock ordering, NAT behavior, fleet performance or general availability.

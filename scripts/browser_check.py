@@ -1,4 +1,4 @@
-"""Actual Chromium checks and capture, against an owned loopback service."""
+"""Use every part of the pages in a real browser, against our own local service."""
 
 import argparse
 import asyncio
@@ -6,7 +6,6 @@ from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
-import shutil
 import subprocess
 import time
 import urllib.request
@@ -24,7 +23,8 @@ def record(name, **details):
 
 async def main(args):
     origin = args.url
-    output = ROOT / "evidence"
+    output = ROOT / "runtime" / "browser"
+    output.mkdir(parents=True, exist_ok=True)
     (output / "browser-checks.json").write_text(
         json.dumps(
             {
@@ -44,21 +44,18 @@ async def main(args):
         browser = await playwright.chromium.launch(channel="chromium")
         context = await browser.new_context(
             viewport={"width": 1440, "height": 1050},
-            record_video_dir=str(ROOT / "runtime" / "video"),
-            record_video_size={"width": 1440, "height": 1050},
             accept_downloads=True,
         )
         page = await context.new_page()
         page.on("pageerror", lambda error: errors.append(str(error)))
         await page.goto(origin)
-        await expect(page.locator("#title")).to_have_text("Temporary blackout")
-        await expect(page.locator("#verdict")).to_have_text("GATES PASSED")
+        await expect(page.locator("#title")).to_have_text("Cut off, then back")
+        await expect(page.locator("#verdict")).to_have_text("Did what it should")
         await expect(page.locator("#flight .packet").first).to_be_visible()
         record("recorded_suite_and_actual_packet_chart_loaded")
         await page.screenshot(
             path=str(screenshots / "blackout-recovery.png"), full_page=True
         )
-        await asyncio.sleep(1)
 
         state = await (await context.request.get(origin + "/api/state")).json()
         for profile in ["reorder", "blackhole", "cancel", "delay"]:
@@ -67,7 +64,7 @@ async def main(args):
             )
             await page.locator(f'[data-run-id="{run["id"]}"]').click()
             await expect(page.locator("#run-id")).to_have_text(run["id"])
-            await expect(page.locator("#verdict")).to_have_text("GATES PASSED")
+            await expect(page.locator("#verdict")).to_have_text("Did what it should")
             if profile == "blackhole":
                 await expect(page.locator(".stream-status.error")).to_have_count(3)
             if profile == "cancel":
@@ -76,11 +73,10 @@ async def main(args):
             await page.screenshot(
                 path=str(screenshots / f"{profile}.png"), full_page=True
             )
-            await asyncio.sleep(0.6)
 
         await page.locator("#event-filter").select_option("forwarded")
         await page.locator("#events tr").first.press("Enter")
-        await expect(page.locator("#detail")).to_contain_text("linked ledger sequence")
+        await expect(page.locator("#detail")).to_contain_text("its whole story")
         record("keyboard_event_selection_reveals_exact_packet_links")
         previous = await page.locator("#events tr").count()
         await page.locator("#more-events").click()
@@ -134,9 +130,9 @@ async def main(args):
                 await page.locator("#run").click()
             new_run = await (await started.value).json()
             await expect(page.locator("#run-id")).to_have_text(new_run["id"])
-            await expect(page.locator("#run-type")).to_have_text("LOCAL EXECUTION")
+            await expect(page.locator("#run-type")).to_have_text("Sent just now.")
             await expect(page.locator("#verdict")).to_have_text(
-                "GATES PASSED", timeout=12000
+                "Did what it should", timeout=12000
             )
             actual_id = await page.locator("#run-id").inner_text()
             payload = await (
@@ -150,11 +146,6 @@ async def main(args):
                 await page.screenshot(
                     path=str(screenshots / "live-execution.png"), full_page=True
                 )
-                source = ROOT / "runtime" / "browser-runs" / actual_id
-                target = ROOT / "evidence" / "browser-run" / actual_id
-                if source.exists():
-                    shutil.copytree(source, target, dirs_exist_ok=True)
-            await asyncio.sleep(0.5)
 
         await page.locator("#profile").select_option("blackhole")
         async with page.expect_response(
@@ -166,9 +157,7 @@ async def main(args):
         await expect(page.locator("#run-id")).to_have_text(new_run["id"])
         await expect(page.locator("#cancel")).to_be_visible()
         await page.locator("#cancel").click()
-        await expect(page.locator("#verdict")).to_have_text(
-            "RUN CANCELLED", timeout=12000
-        )
+        await expect(page.locator("#verdict")).to_have_text("Stopped", timeout=12000)
         await expect(page.locator("#run")).to_be_enabled()
         record("live_run_cancellation_releases_single_run_admission")
 
@@ -207,7 +196,7 @@ async def main(args):
             item for item in state["runs"] if item["profile"]["id"] == "outage"
         )
         await page.locator(f'[data-run-id="{outage["id"]}"]').click()
-        await expect(page.locator("#title")).to_have_text("Temporary blackout")
+        await expect(page.locator("#title")).to_have_text("Cut off, then back")
         await page.set_viewport_size({"width": 390, "height": 844})
         assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         await expect(page.locator("#run")).to_be_visible()
@@ -221,70 +210,38 @@ async def main(args):
         record("reduced_motion_disables_optional_transitions")
         await page.set_viewport_size({"width": 1440, "height": 1050})
         await page.reload()
-        await expect(page.locator("#title")).to_have_text("Temporary blackout")
+        await expect(page.locator("#title")).to_have_text("Cut off, then back")
         record("recorded_library_reloads_from_persisted_artifacts")
+        await page.set_viewport_size({"width": 390, "height": 844})
+        await page.locator('a[href="/pigeons"]').click()
+        await expect(page.locator("h1")).to_have_text("Send more pigeons")
+        assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert await page.evaluate("document.fonts.check('900 20px Cut')")
+        await expect(page.locator("#letter mark")).to_have_count(2)
+        for bird in [0, 1]:
+            await page.locator(f'.bird[data-i="{bird}"]').click()
+        await expect(page.locator("#letter mark")).to_have_count(0)
+        await expect(page.locator("#say")).to_contain_text("Nothing can bring")
+        await page.locator('.bird[data-i="5"]').click()
+        await expect(page.locator("#letter mark")).to_have_count(3)
+        record("pigeon_page_loses_and_rebuilds_on_a_phone")
         assert not errors, errors
         record("no_uncaught_browser_errors")
-        video = page.video
         await context.close()
-        video_path = await video.path()
         await browser.close()
-    destination = output / "walkthrough.mp4"
-    subprocess.run(
-        [
-            "ffmpeg",
-            "-y",
-            "-i",
-            str(video_path),
-            "-an",
-            "-c:v",
-            "libx264",
-            "-preset",
-            "veryfast",
-            "-crf",
-            "27",
-            "-pix_fmt",
-            "yuv420p",
-            "-movflags",
-            "+faststart",
-            str(destination),
-        ],
-        check=True,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
-    duration = json.loads(
-        subprocess.check_output(
-            [
-                "ffprobe",
-                "-v",
-                "error",
-                "-show_entries",
-                "format=duration",
-                "-of",
-                "json",
-                str(destination),
-            ]
-        )
-    )["format"]["duration"]
     report = {
         "checked_utc": datetime.now(timezone.utc).isoformat(),
         "browser": "Chromium via Playwright 1.58.0",
         "checks": CHECKS,
         "live_runs": live_results,
         "screenshots": sorted(p.name for p in screenshots.glob("*.png")),
-        "video": {
-            "path": "walkthrough.mp4",
-            "duration_seconds": float(duration),
-            "sha256": hashlib.sha256(destination.read_bytes()).hexdigest(),
-        },
         "fixture_boundary": "HTML-like values were injected only in a browser route response; original captures are unchanged.",
         "passed": True,
     }
     (output / "browser-checks.json").write_text(
         json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
-    print(f"{len(CHECKS)} browser checks passed; actual recording {duration}s")
+    print(f"{len(CHECKS)} browser checks passed")
 
 
 if __name__ == "__main__":
